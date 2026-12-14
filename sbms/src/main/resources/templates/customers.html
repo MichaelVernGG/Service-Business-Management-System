@@ -79,7 +79,9 @@
         <td>
             <a th:href="@{'/customers/edit/' + ${c.id}}">Edit</a>
             |
-            <a th:href="@{'/customers/delete/' + ${c.id}}">Delete</a>
+            <form th:action="@{'/customers/delete/' + ${c.id}}" method="post" style="display: inline;">
+                <button type="submit">Delete</button>
+            </form>
         </td>
     </tr>
 </table>
