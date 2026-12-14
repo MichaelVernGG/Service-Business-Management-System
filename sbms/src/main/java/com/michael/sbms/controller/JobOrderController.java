@@ -47,7 +47,7 @@ public class JobOrderController {
         return "job-form";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteJob(@PathVariable Long id) {
         jobOrderService.delete(id);
         return "redirect:/jobs";
