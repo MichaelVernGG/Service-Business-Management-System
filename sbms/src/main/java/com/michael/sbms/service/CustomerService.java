@@ -1,36 +1,47 @@
 package com.michael.sbms.service;
 
-import java.util.List;
-import org.springframework.stereotype.Service;
 import com.michael.sbms.model.Customer;
 import com.michael.sbms.repository.CustomerRepository;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
+@Transactional
 public class CustomerService {
 
-    private final CustomerRepository repository;
+    private final CustomerRepository customerRepository;
 
-    public CustomerService(CustomerRepository repository) {
-        this.repository = repository;
+    public CustomerService(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<Customer> getAll() {
-        return repository.findAll();
+        return customerRepository.findAll();
     }
 
     public Customer save(Customer customer) {
-        return repository.save(customer);
+        return customerRepository.save(customer);
     }
 
+    @Transactional(readOnly = true)
     public Customer getById(Long id) {
-        return repository.findById(id).orElse(null);
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found: " + id));
     }
 
     public void delete(Long id) {
-        repository.deleteById(id);
+        if (!customerRepository.existsById(id)) {
+            throw new EntityNotFoundException("Customer not found: " + id);
+        }
+        customerRepository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
     public List<Customer> searchByName(String name) {
-        return repository.findByNameContainingIgnoreCase(name);
+        return customerRepository.findByNameContainingIgnoreCase(name == null ? "" : name.trim());
     }
 }

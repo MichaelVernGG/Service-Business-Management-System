@@ -4,12 +4,16 @@ import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-import org.springframework.stereotype.Component;
+public final class FormatUtil {
 
-@Component
-public class FormatUtil{
-	
-	public static String formatMoney(BigDecimal amount) {
-		return NumberFormat.getCurrencyInstance(new Locale("en", "PH")).format(amount);
-	}
+    private static final Locale PHILIPPINES_LOCALE = Locale.forLanguageTag("en-PH");
+
+    private FormatUtil() {
+        // Utility class.
+    }
+
+    public static String formatMoney(BigDecimal amount) {
+        BigDecimal safeAmount = amount == null ? BigDecimal.ZERO : amount;
+        return NumberFormat.getCurrencyInstance(PHILIPPINES_LOCALE).format(safeAmount);
+    }
 }

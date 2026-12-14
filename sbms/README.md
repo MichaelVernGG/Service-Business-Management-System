@@ -77,6 +77,18 @@ On startup, existing administrator passwords that are not recognized as BCrypt h
 
 For production, use HTTPS and set `SESSION_COOKIE_SECURE=true`. Keep all credentials in your deployment's secret manager or environment configuration, never in source control.
 
+## Architecture and code organization
+
+The application follows a layered Spring MVC structure:
+
+- Controllers handle HTTP routes, form binding, and view models.
+- Services contain business rules and transactional use cases.
+- Repositories encapsulate database access through Spring Data JPA.
+- Models represent persisted entities.
+- Configuration classes define application and security setup.
+
+Dashboard sales totals are aggregated in the database instead of loading every job order into application memory. Job-order customer lookup and default-date handling are performed by the service layer. Destructive customer and job-order actions use POST requests so they are protected by Spring Security's CSRF mechanism.
+
 ## Project structure
 
 - `src/main/java/com/michael/sbms/controller` – Spring MVC controllers

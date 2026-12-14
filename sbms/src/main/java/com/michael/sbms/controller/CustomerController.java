@@ -1,25 +1,24 @@
 package com.michael.sbms.controller;
 
+import com.michael.sbms.model.Customer;
+import com.michael.sbms.service.CustomerService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
-import com.michael.sbms.model.Customer;
-import com.michael.sbms.service.CustomerService;
 
 @Controller
 @RequestMapping("/customers")
 public class CustomerController {
 
-    private final CustomerService service;
+    private final CustomerService customerService;
 
-    public CustomerController(CustomerService service) {
-        this.service = service;
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
     }
 
     @GetMapping
     public String listCustomers(Model model) {
-        model.addAttribute("customers", service.getAll());
+        model.addAttribute("customers", customerService.getAll());
         return "customers";
     }
 
@@ -31,28 +30,25 @@ public class CustomerController {
 
     @PostMapping("/save")
     public String saveCustomer(@ModelAttribute Customer customer) {
-        System.out.println("Saving customer ID: " + customer.getId());
-        service.save(customer);
+        customerService.save(customer);
         return "redirect:/customers";
     }
 
-
     @GetMapping("/edit/{id}")
     public String editCustomer(@PathVariable Long id, Model model) {
-        Customer existing = service.getById(id);
-        model.addAttribute("customer", existing);  // <-- passes full customer including ID
+        model.addAttribute("customer", customerService.getById(id));
         return "customer-form";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteCustomer(@PathVariable Long id) {
-        service.delete(id);
+        customerService.delete(id);
         return "redirect:/customers";
     }
 
     @GetMapping("/search")
-    public String search(@RequestParam String name, Model model) {
-        model.addAttribute("customers", service.searchByName(name));
+    public String search(@RequestParam(defaultValue = "") String name, Model model) {
+        model.addAttribute("customers", customerService.searchByName(name));
         return "customers";
     }
 }

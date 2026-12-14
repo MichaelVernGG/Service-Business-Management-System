@@ -54,7 +54,9 @@
         <td th:text="${j.date}"></td>
         <td>
             <a th:href="@{'/jobs/edit/' + ${j.id}}">Edit</a> |
-            <a th:href="@{'/jobs/delete/' + ${j.id}}">Delete</a>
+            <form th:action="@{'/jobs/delete/' + ${j.id}}" method="post" style="display: inline;">
+                <button type="submit">Delete</button>
+            </form>
         </td>
     </tr>
 </table>
