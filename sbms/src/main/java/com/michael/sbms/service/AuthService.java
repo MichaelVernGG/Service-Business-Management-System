@@ -2,30 +2,34 @@ package com.michael.sbms.service;
 
 import com.michael.sbms.model.Admin;
 import com.michael.sbms.repository.AdminRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
 
-    @Autowired
-    private AdminRepository adminRepository;
+    private final AdminRepository adminRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    // Simple login method
-    public boolean login(String username, String password) {
-        Optional<Admin> adminOpt = adminRepository.findByUsername(username);
-        if (adminOpt.isPresent()) {
-            Admin admin = adminOpt.get();
-            return admin.getPassword().equals(password);
-        }
-        return false;
+    public AuthService(AdminRepository adminRepository, PasswordEncoder passwordEncoder) {
+        this.adminRepository = adminRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    // For initial setup, save admin
-    public Admin createAdmin(String username, String password) {
-        Admin admin = new Admin(username, password);
+    @Transactional
+    public Admin createAdmin(String username, String rawPassword) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required.");
+        }
+        if (rawPassword == null || rawPassword.length() < 12) {
+            throw new IllegalArgumentException("Administrator passwords must be at least 12 characters long.");
+        }
+        if (adminRepository.findByUsername(username.trim()).isPresent()) {
+            throw new IllegalArgumentException("An administrator with that username already exists.");
+        }
+
+        Admin admin = new Admin(username.trim(), passwordEncoder.encode(rawPassword));
         return adminRepository.save(admin);
     }
 }
