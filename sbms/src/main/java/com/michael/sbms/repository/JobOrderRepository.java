@@ -14,7 +14,7 @@ public interface JobOrderRepository extends JpaRepository<JobOrder, Long> {
 
     List<JobOrder> findByDateBetween(LocalDate start, LocalDate end);
 
-    @Query("select coalesce(sum(job.amount), 0) from JobOrder job where job.date = :date")
+    @Query("select coalesce(sum(job.amount), 0.0) from JobOrder job where job.date = :date")
     Double sumAmountByDate(@Param("date") LocalDate date);
 
     @Query("select coalesce(sum(job.amount), 0) from JobOrder job where job.date between :start and :end")
