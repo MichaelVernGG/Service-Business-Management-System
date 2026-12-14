@@ -41,7 +41,8 @@ export const api = {
       const error = await response.json().catch(() => ({}));
       throw new Error(error.message || "Invalid username or password.");
     }
-    await initializeCsrf(); // Spring Security clears the previous CSRF token after authentication.\n    return request("/auth/me");
+    await initializeCsrf(); // Spring Security clears the previous CSRF token after authentication.
+    return request("/auth/me");
   },
   me: () => request("/auth/me"),
   logout: () => request("/auth/logout", { method: "POST" }),
