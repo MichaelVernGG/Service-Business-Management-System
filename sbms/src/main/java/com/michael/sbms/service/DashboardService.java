@@ -33,13 +33,13 @@ public class DashboardService {
     }
 
     public String getTodaySales() {
-        double amount = jobOrderRepository.sumAmountByDate(LocalDate.now());
+        Double amount = jobOrderRepository.sumAmountByDate(LocalDate.now());
         return formatAmount(amount);
     }
 
     public String getMonthlySales() {
         YearMonth currentMonth = YearMonth.now();
-        double amount = jobOrderRepository.sumAmountBetweenDates(
+        Double amount = jobOrderRepository.sumAmountBetweenDates(
                 currentMonth.atDay(1),
                 currentMonth.atEndOfMonth());
 
