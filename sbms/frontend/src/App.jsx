@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import {
-  Activity, BriefcaseBusiness, ChartNoAxesCombined, ChevronRight, CircleDollarSign,
+  Activity, Briefcase, BarChart3, ChevronRight, CircleDollarSign,
   ClipboardList, LayoutDashboard, LogOut, Plus, Search, Settings2, Users, X
 } from "lucide-react";
 import { api, initializeCsrf } from "./api";
@@ -23,7 +23,7 @@ function Login({ onLogin }) {
 
   return <main className="login-screen">
     <section className="login-card">
-      <div className="brand-mark"><BriefcaseBusiness size={25} /></div>
+      <div className="brand-mark"><Briefcase size={25} /></div>
       <p className="eyebrow">SERVICE BUSINESS MANAGEMENT</p>
       <h1>Welcome back</h1>
       <p className="muted">Sign in to manage your business workspace.</p>
@@ -47,7 +47,7 @@ function Dashboard() {
     { label: "Total customers", value: stats?.totalCustomers ?? "—", icon: Users, tone: "blue" },
     { label: "Total job orders", value: stats?.totalJobOrders ?? "—", icon: ClipboardList, tone: "violet" },
     { label: "Today's sales", value: stats?.todaySales ?? "—", icon: CircleDollarSign, tone: "green" },
-    { label: "Monthly sales", value: stats?.monthlySales ?? "—", icon: ChartNoAxesCombined, tone: "amber" }
+    { label: "Monthly sales", value: stats?.monthlySales ?? "—", icon: BarChart3, tone: "amber" }
   ];
   return <div className="page">
     <div className="page-heading"><div><p className="eyebrow">OVERVIEW</p><h1>Dashboard</h1><p className="muted">Here’s what’s happening with your business.</p></div></div>
@@ -120,7 +120,7 @@ export default function App() {
   if(checking)return <div className="loading">Loading your workspace...</div>;
   if(!user)return <Login onLogin={login}/>;
   return <div className="app-shell">
-    <aside className="sidebar"><div className="sidebar-brand"><div className="brand-mark"><BriefcaseBusiness size={21}/></div><div><strong>SBMS</strong><small>Business workspace</small></div></div>
+    <aside className="sidebar"><div className="sidebar-brand"><div className="brand-mark"><Briefcase size={21}/></div><div><strong>SBMS</strong><small>Business workspace</small></div></div>
       <p className="nav-label">WORKSPACE</p><nav>
         <NavLink to="/" end className={({isActive})=>isActive?"nav-link active":"nav-link"}><LayoutDashboard size={18}/>Dashboard</NavLink>
         <NavLink to="/customers" className={({isActive})=>isActive?"nav-link active":"nav-link"}><Users size={18}/>Customers</NavLink>
