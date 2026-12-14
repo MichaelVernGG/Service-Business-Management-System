@@ -1,109 +1,153 @@
 # SBMS – Service Business Management System
 
-A web-based management system for service businesses built with **Spring Boot, Thymeleaf, Spring Security, and MySQL**. It allows administrator users to manage customers and job orders and view dashboard statistics.
+A service-business management application with a **React + Vite frontend** and a **Spring Boot REST API** backed by MySQL.
 
 ## Features
 
-### Authentication and security
-- Spring Security form-based authentication backed by the administrator database
-- BCrypt password hashing for new administrator passwords
-- Administrator-only access to application pages
-- CSRF protection enabled by Spring Security
-- Session timeout and HTTP-only session cookies
-- Optional environment-variable-based initial administrator provisioning
-- Startup migration of existing plaintext administrator passwords to BCrypt
+- Administrator login with Spring Security and BCrypt password hashing
+- Session-based authentication with CSRF protection
+- Dashboard with customer, job-order, and sales summaries
+- Customer create, read, update, delete, and name search
+- Job-order create, read, update, and delete
+- Request validation and consistent REST error responses
 
-### Dashboard
-- Total customers and job orders
-- Today's sales and monthly sales
+## Technology stack
 
-### Customer management
-- Add, edit, delete, and search customers by name/contact
-- Name, contact number, address, and notes
-
-### Job order management
-- Customer, service type, description, status, amount, payment status, and date
-- Status: Pending / In Progress / Done
-- Payment status: Paid / Unpaid
+- Backend: Java 17, Spring Boot 3.5.10, Spring Security, Spring Data JPA
+- Frontend: React 18, Vite, React Router, Lucide icons
+- Database: MySQL
+- API: JSON REST endpoints under `/api`
 
 ## Prerequisites
 
 - Java 17+
 - Maven
+- Node.js 20+ and npm
 - MySQL
 
-## Run locally
+## Database setup
 
-1. Create the database:
+Create the database:
 
 ```sql
 CREATE DATABASE sbms_db;
 ```
 
-2. Configure the environment variables before starting the app. Example for PowerShell:
+Set your environment variables. PowerShell example:
 
 ```powershell
 $env:DB_URL="jdbc:mysql://localhost:3310/sbms_db"
 $env:DB_USERNAME="root"
 $env:DB_PASSWORD="your-database-password"
 
-# Optional: provision the first administrator if one does not already exist.
+# Optional: provision the first administrator if one does not exist.
 $env:APP_ADMIN_USERNAME="your-admin-username"
 $env:APP_ADMIN_PASSWORD="use-a-unique-password-at-least-12-characters-long"
+```
 
+For macOS/Linux, use `export NAME=value`.
+
+## Run in development
+
+Open two terminals.
+
+**Terminal 1 – Spring Boot API** (from the `sbms` directory):
+
+```bash
 mvn spring-boot:run
 ```
 
-For macOS/Linux, use `export NAME=value` to set the same variables.
+The backend runs at `http://localhost:8080`. Vite proxies `/api` requests to this server.
 
-If `APP_ADMIN_USERNAME` and `APP_ADMIN_PASSWORD` are both omitted, the application will not create an administrator automatically. Set both together to provision the first administrator. The application does not reset an existing administrator's password on startup.
+**Terminal 2 – React frontend** (from the `sbms/frontend` directory):
 
-3. Open [http://localhost:8080](http://localhost:8080) and sign in with the provisioned administrator account.
+```bash
+npm install
+npm run dev
+```
 
-## Existing database accounts
+Open the Vite URL shown in the terminal, normally `http://localhost:5173`.
 
-On startup, existing administrator passwords that are not recognized as BCrypt hashes are converted to BCrypt hashes. Back up the database before deploying this version. This migration does not recover or reset passwords; existing users continue using their current password after the hash is migrated.
+## Build for deployment
 
-## Configuration reference
+From `sbms/frontend`:
 
-| Environment variable | Purpose |
-|---|---|
-| `DB_URL` | JDBC URL (default: `jdbc:mysql://localhost:3310/sbms_db`) |
-| `DB_USERNAME` | MySQL username (default: `root`) |
-| `DB_PASSWORD` | MySQL password |
-| `APP_ADMIN_USERNAME` | Optional initial administrator username |
-| `APP_ADMIN_PASSWORD` | Optional initial administrator password (minimum 12 characters) |
-| `SESSION_COOKIE_SECURE` | Set to `true` when serving over HTTPS |
+```bash
+npm install
+npm run build
+```
 
-For production, use HTTPS and set `SESSION_COOKIE_SECURE=true`. Keep all credentials in your deployment's secret manager or environment configuration, never in source control.
+Vite writes the production bundle into `src/main/resources/static`. Then, from the `sbms` directory:
 
-## Architecture and code organization
+```bash
+mvn clean package
+java -jar target/sbms-0.0.1-SNAPSHOT.jar
+```
 
-The application follows a layered Spring MVC structure:
+The Spring Boot application serves the compiled React application and REST API from the same origin.
 
-- Controllers handle HTTP routes, form binding, and view models.
-- Services contain business rules and transactional use cases.
-- Repositories encapsulate database access through Spring Data JPA.
-- Models represent persisted entities.
-- Configuration classes define application and security setup.
+## Authentication and security notes
 
-Dashboard sales totals are aggregated in the database instead of loading every job order into application memory. Job-order customer lookup and default-date handling are performed by the service layer. Destructive customer and job-order actions use POST requests so they are protected by Spring Security's CSRF mechanism.
+- Login is handled by Spring Security at `POST /api/auth/login` using URL-encoded username and password fields.
+- Authentication uses a server-side HTTP session; the browser sends the session cookie with API requests.
+- The frontend obtains a CSRF token from `GET /api/auth/csrf` and sends it in the `X-XSRF-TOKEN` header for state-changing requests.
+- `GET /api/auth/me` returns the authenticated administrator.
+- Logout uses `POST /api/auth/logout`.
+- All business endpoints under `/api/**` require the ADMIN role.
+- Existing plaintext administrator passwords are migrated to BCrypt on startup. Back up the database before deploying.
+- If both `APP_ADMIN_USERNAME` and `APP_ADMIN_PASSWORD` are omitted, no administrator is provisioned automatically. The password must be at least 12 characters.
 
-## Project structure
+For production, use HTTPS and set `SESSION_COOKIE_SECURE=true`. Store credentials in environment variables or a secrets manager, never in source control.
 
-- `src/main/java/com/michael/sbms/controller` – Spring MVC controllers
-- `src/main/java/com/michael/sbms/config` – security and application configuration
-- `src/main/java/com/michael/sbms/model` – JPA entities
-- `src/main/java/com/michael/sbms/repository` – Spring Data repositories
-- `src/main/java/com/michael/sbms/service` – application services
-- `src/main/resources/templates` – Thymeleaf pages
+## REST endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/auth/csrf` | Initialize CSRF token |
+| POST | `/api/auth/login` | Sign in |
+| GET | `/api/auth/me` | Current administrator |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/dashboard` | Dashboard statistics |
+| GET | `/api/customers` | List/search customers |
+| POST | `/api/customers` | Create customer |
+| GET | `/api/customers/{id}` | Get customer |
+| PUT | `/api/customers/{id}` | Update customer |
+| DELETE | `/api/customers/{id}` | Delete customer |
+| GET | `/api/jobs` | List job orders |
+| POST | `/api/jobs` | Create job order |
+| GET | `/api/jobs/{id}` | Get job order |
+| PUT | `/api/jobs/{id}` | Update job order |
+| DELETE | `/api/jobs/{id}` | Delete job order |
 
 ## Tests
 
-Run the test suite with:
+Run backend tests from `sbms`:
 
 ```bash
 mvn test
+```
+
+Run frontend production build from `sbms/frontend`:
+
+```bash
+npm run build
+```
+
+## Project structure
+
+```text
+sbms/
+├── frontend/                  # React + Vite application
+│   └── src/
+│       ├── api.js              # API and CSRF/session handling
+│       ├── App.jsx             # React routes and screens
+│       └── styles.css
+└── src/main/java/com/michael/sbms/
+    ├── config/                 # Spring Security and app configuration
+    ├── controller/api/         # REST API controllers and DTOs
+    ├── model/                  # JPA entities
+    ├── repository/             # Spring Data repositories
+    └── service/                # Business logic
 ```
 
 ## Author
