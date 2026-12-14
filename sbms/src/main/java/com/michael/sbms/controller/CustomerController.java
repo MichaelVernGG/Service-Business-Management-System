@@ -40,7 +40,7 @@ public class CustomerController {
         return "customer-form";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteCustomer(@PathVariable Long id) {
         customerService.delete(id);
         return "redirect:/customers";
